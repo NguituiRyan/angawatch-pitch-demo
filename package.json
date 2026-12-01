@@ -1,0 +1,35 @@
+{
+  "name": "angawatch-live",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AngaWatch Live: interactive greenhouse demo for the Latitude59 Kenya pitch",
+  "scripts": {
+    "dev": "node scripts/vite.mjs dev",
+    "build": "tsc --noEmit && node scripts/vite.mjs build",
+    "preview": "node scripts/vite.mjs preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/simulation.mjs"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.1.0",
+    "@react-three/drei": "^9.114.0",
+    "@react-three/fiber": "^8.17.10",
+    "gsap": "^3.12.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.169.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.8"
+  }
+}

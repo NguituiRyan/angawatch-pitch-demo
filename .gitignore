@@ -1,0 +1,11 @@
+node_modules
+dist
+.env*
+!.env.example
+.vercel
+*.log
+
+.qa/
+*.part*
+
+.dev/
