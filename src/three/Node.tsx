@@ -1,8 +1,8 @@
-import type { MeshStandardMaterial } from 'three'
+import type { MeshStandardMaterial, PointLight, SpriteMaterial } from 'three'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { Html, RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { Color, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Vector3 } from 'three'
+import { AdditiveBlending, Color, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Vector3 } from 'three'
 import gsap from 'gsap'
 import { t, type Language, type UiKey } from '../i18n'
 import type { SimState } from '../sim/engine'
@@ -10,6 +10,8 @@ import { makeTexture } from './textures'
 import { Icon } from '../ui/Icon'
 export function Node({ simRef, lang, smsPulse, presenter }: { simRef: MutableRefObject<SimState>; lang: Language; smsPulse: number; presenter: boolean }) {
   const solar = useMemo(() => makeTexture('solar'), [])
+  const haloTexture = useMemo(() => makeTexture('fog'), [])
+  const localLight = useRef<PointLight>(null), halo = useRef<SpriteMaterial>(null)
   const [hotspot, setHotspot] = useState<0 | 1 | 2 | null>(null)
   const [readings, setReadings] = useState({ t: '18.0', rh: 74, soil: 44 })
   const led = useRef<MeshStandardMaterial>(null), pulse = useRef<Mesh>(null), pulseMat = useRef<MeshBasicMaterial>(null), particle = useRef<Mesh>(null)
@@ -27,6 +29,8 @@ export function Node({ simRef, lang, smsPulse, presenter }: { simRef: MutableRef
     const s = simRef.current
     color.set(s.risk === 'HIGH' ? '#E2603B' : s.risk === 'WATCH' ? '#E8A33D' : '#70b943')
     if (led.current) { led.current.color.copy(color); led.current.emissive.copy(color) }
+    if (localLight.current) localLight.current.color.copy(color)
+    if (halo.current) halo.current.color.copy(color)
     if (pulse.current) pulse.current.scale.setScalar(1 + animation.current.value * 8)
     if (pulseMat.current) { pulseMat.current.opacity = (1 - animation.current.value) * 0.7; pulseMat.current.color.copy(color) }
     if (trailMat.current) trailMat.current.opacity = (1 - animation.current.value) * 0.5
@@ -44,7 +48,9 @@ export function Node({ simRef, lang, smsPulse, presenter }: { simRef: MutableRef
       <RoundedBox args={[0.85, 0.045, 0.65]} radius={0.02} smoothness={2}><meshStandardMaterial color="#bbc2b9" metalness={0.6} roughness={0.4}/></RoundedBox>
       <mesh position={[0, 0.026, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.77, 0.57]}/><meshStandardMaterial map={solar} roughness={0.32}/></mesh>
     </group>
-    <mesh position={[0.17, 1.75, 0.16]}><sphereGeometry args={[0.037, 10, 8]}/><meshStandardMaterial ref={led} color="#70b943" emissive="#70b943" emissiveIntensity={1.5}/></mesh>
+    <mesh position={[0.17, 1.75, 0.16]}><sphereGeometry args={[0.052, 10, 8]}/><meshStandardMaterial ref={led} color="#70b943" emissive="#70b943" emissiveIntensity={4}/></mesh>
+    <pointLight ref={localLight} position={[0.17, 1.75, 0.3]} color="#70b943" intensity={1.2} distance={2.2} decay={2}/>
+    <sprite position={[0.17, 1.75, 0.22]} scale={[0.5, 0.5, 1]}><spriteMaterial ref={halo} map={haloTexture} transparent opacity={0.8} depthWrite={false} blending={AdditiveBlending} toneMapped={false}/></sprite>
     <mesh ref={pulse} position={[0.17, 1.75, 0.17]}><ringGeometry args={[0.05, 0.065, 28]}/><meshBasicMaterial ref={pulseMat} color="#70b943" transparent opacity={0} depthWrite={false}/></mesh>
     <mesh><tubeGeometry args={[arc, 32, 0.014, 4, false]}/><meshBasicMaterial ref={trailMat} color="#ABFCAC" transparent opacity={0} depthWrite={false}/></mesh>
     <mesh ref={particle} visible={false}><sphereGeometry args={[0.08, 8, 6]}/><meshBasicMaterial color="#ABFCAC"/></mesh>

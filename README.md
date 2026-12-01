@@ -22,11 +22,16 @@ If Windows PowerShell blocks `npm.ps1`, use `npm.cmd` for these commands. The Vi
 | 5 | Heat spike |
 | R | Restart the selected scenario |
 | Space | Pause or resume |
-| P | Presenter mode, hides controls and the idle cursor |
+| P | Presenter mode, hides controls and the idle cursor, holds the latest SMS spotlight |
+| S | Toggle the large SMS spotlight |
 | F | Toggle fullscreen |
 | L | English / Swahili, including existing messages |
 | X | After HIGH, show crop loss without a warning. Press again to rewind and resume. |
 | Escape | Exit presenter mode |
+
+New AngaWatch messages also slide into a large 32px spotlight over the scene for five seconds at projector size. The risk badge and blight clock stay clear. In presenter mode the latest message stays visible until replaced or hidden with S. Language changes update the current spotlight immediately. Compact desktop controls scroll inside the existing dock; keyboard shortcuts always remain active.
+
+Night uses a local procedural sky, seeded stars, cool moonlight and pale drifting damp air. At dawn, open vents carry the fog out through the sides. The HIGH alert moves the camera toward the node and back.
 
 Drag to explore the greenhouse. Sensor hotspots explain the node. HALI requests status; MSAADA requests help. Replies arrive after 1.2 seconds. Resetting or changing scenarios cancels pending replies.
 
@@ -39,6 +44,7 @@ Default pace is one simulated hour per 1.5 seconds, with reading pauses at the s
 The EC probe is an add-on in development. Long messages use linked SMS segments. The help telephone number is a demo number. No customers, pilots or field validation are claimed.
 
 - `npm test`: deterministic replay, five full scenarios, event ordering, cooldowns, risk boundaries and bilingual messages.
+- Projector check: node tests/projector-smoke.mjs. Tests spotlight timing, full EN/SW text and clear bounds, night captures, S/P controls, desktop type sizes and responsive overflow. Uses the same local preview below.
 - Optional Windows browser checks use installed Microsoft Edge and Node 24, with no extra packages. Start `npm run preview -- --port 5181`, then run `node tests/browser-smoke.mjs`.
 - `node tests/browser-smoke.mjs --standalone` checks the direct-file offline build. Screenshots and reports stay in ignored `.qa/`.
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Greenhouse } from './three/Greenhouse'
 import { TopBar } from './ui/TopBar'
 import { Phone } from './ui/Phone'
+import { SmsSpotlight } from './ui/SmsSpotlight'
 import { BlightClock } from './ui/BlightClock'
 import { Readings } from './ui/Readings'
 import { ScenarioDock } from './ui/ScenarioDock'
@@ -17,6 +18,7 @@ export default function App() {
   const sim = useSim(), { state } = sim
   const [lang, setLang] = useState<Language>('EN')
   const [presenter, setPresenter] = useState(false)
+  const [spotlights, setSpotlights] = useState(true)
   const [cursorQuiet, setCursorQuiet] = useState(false)
   const [diseased, setDiseased] = useState(false)
   const [rewound, setRewound] = useState(false)
@@ -62,6 +64,7 @@ export default function App() {
       else if (key === 'r') sim.reset()
       else if (key === 'l') toggleLanguage()
       else if (key === 'p') togglePresenter()
+      else if (key === 's') setSpotlights(on => !on)
       else if (key === 'f') fullscreen()
       else if (key === 'x') whatIf()
       else if (key === 'escape') setPresenter(false)
@@ -79,6 +82,7 @@ export default function App() {
   const reason: UiKey = diseased ? 'reason' : state.protectedCrop ? 'protected' : state.scenario === 'dry' && state.risk !== 'LOW' ? 'dryReason' :
     state.scenario === 'nutrients' && state.risk !== 'LOW' ? 'nutrientReason' : state.scenario === 'heat' && state.risk !== 'LOW' ? 'heatReason' :
     state.coolHumidHours > 0 ? 'reason' : 'healthy'
+  const spotlightMessage = [...sim.messages].reverse().find(message => !message.outgoing)
   const action = [...state.events].reverse().find(e => e.type === 'action')
   const stages: { label: UiKey; active: boolean }[] = [
     { label: 'stageDay', active: state.elapsed >= 0 }, { label: 'stageDamp', active: state.humidityPct >= 90 || state.coolHumidHours > 0 },
@@ -90,7 +94,8 @@ export default function App() {
     <main className="console">
       <section className={'greenhouse-card card ' + (diseased ? 'crop-lost' : '')}>
         <div className="scene-area">
-          <Greenhouse simRef={diseased ? counterfactual : sim.simRef} lang={lang} smsPulse={sim.smsPulse} diseased={diseased} paused={sim.paused} presenter={presenter}/>
+          <Greenhouse simRef={diseased ? counterfactual : sim.simRef} lang={lang} smsPulse={sim.smsPulse} highPulse={sim.messages.filter(message => message.key === 'blightHigh').length} diseased={diseased} paused={sim.paused} presenter={presenter}/>
+          <SmsSpotlight message={spotlightMessage} lang={lang} enabled={spotlights} presenter={presenter}/>
           <div className="view-top"><div className="risk-group"><div className={'risk-badge risk-' + display.risk}><span/>{riskWord(lang, display.risk)}<Icon name={display.risk === 'LOW' ? 'check' : 'eye'} size={13}/></div><p>{interpolate(t(lang, reason), { h: display.coolHumidHours })}</p></div><div className="tunnel-tag"><Icon name="leaf" size={15}/>{t(lang, 'tunnel')}<span>8 × 15 m</span></div></div>
           <div className="scene-wordmark"><span className="live-dot"/>{t(lang, 'live')}<span>·</span><Icon name="sun" size={13}/>{t(lang, 'solar')}</div>
           <span className="drag-hint"><Icon name="eye" size={13}/>{t(lang, 'drag')}</span>

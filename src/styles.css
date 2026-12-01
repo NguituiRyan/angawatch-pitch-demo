@@ -29,3 +29,74 @@
 @media(max-width:767px){.addon-tag{font-size:8px;white-space:normal}}
 
 @media(min-width:768px){.presenter .phone-area{position:relative;gap:0}.presenter .phone-label{position:absolute;left:0;right:0;top:-23px;height:18px}.presenter .sms-segments{position:absolute;left:0;right:0;bottom:-12px;font-size:7px;line-height:1.3}}
+
+/* Projector typography. Keep the established console column grid. */
+@media(min-width:768px){
+kbd,.brand>span,.farm-chip,.farm-heading>span,.language-switch,.risk-badge,.risk-group p,.tunnel-tag,.tunnel-tag>span,.scene-wordmark,.drag-hint,.node-readings,.node-readings>span,.node-readings strong,.sensor-hotspot,.sensor-tooltip,.sensor-tooltip>b,.action-toast,.action-toast b,.calcium-note,.what-if-button,.what-if-caption,.story-progress>span,.clock-graphic>div>span,.clock-heading h2,.clock-heading>span,.hour-cell>span,.clock-legend,.clock-detail p,.phone-label,.phone-status,.phone-status>span,.phone-contact b,.phone-contact>div>span,.empty-thread,.empty-thread>b,.empty-thread>span,.message,.message-meta,.gsm-caption,.outgoing .message,.phone-replies>span,.phone-replies button,.phone-replies small,.sms-segments,.dock-heading p,.scenario-button b,.scenario-button small,.scenario-button kbd,.speed-control>span,.speed-control button,.transport>button,.transport kbd,.presenter-button,.presenter-button kbd,.reading-label,.reading-value>span,.reading-value>small,.chart-period,.addon-tag,.how-title h2,.how-title>span,.how-step b,.how-step p,.log-heading h2,.log-heading>span,.quiet-log,.log-row,.log-row>span:first-child,.log-tunnel,.log-risk,.log-row>small,.bottom-line,.sim-status,.sim-status>small,footer,.footer-credit,.presenter .message,.presenter .sms-segments,.exit-presenter,.keyboard-hint,.sim-time,.dock-heading h2{font-size:14px}
+}
+
+.sms-spotlight{position:absolute;z-index:19;left:24px;right:24px;bottom:16px;max-height:calc(100% - 124px);overflow:auto;background:#fffffc;border:1.5px solid #dfe7d8;border-left:8px solid var(--spotlight-level);border-radius:20px;box-shadow:0 14px 34px #071a2233;padding:20px 24px;visibility:hidden;opacity:0;pointer-events:none;--spotlight-level:#4c7027}
+.spotlight-WATCH{--spotlight-level:#e8a33d}.spotlight-HIGH{--spotlight-level:#e2603b}
+.spotlight-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:18px;color:#006a62;margin-bottom:12px}
+.spotlight-heading>span{display:flex;align-items:center;gap:12px}.spotlight-heading strong{font-weight:700}.spotlight-heading b{font-size:14px;color:var(--spotlight-level);font-weight:600}.spotlight-heading time{font-size:16px;color:#789160}
+.spotlight-message{font-size:32px;font-weight:500;line-height:1.35;color:#173219;overflow-wrap:anywhere}
+.spotlight-caption{font-size:14px;color:#6b7e62;margin-top:14px;line-height:1.5}
+@media(min-width:768px){
+ .risk-badge,.risk-group p{font-size:18px}.risk-group p{max-width:520px;line-height:1.5}.risk-badge>span{width:8px;height:8px}
+ .scenario-button b{font-size:18px;white-space:normal;line-height:1.3}.dock-heading h2{font-size:18px}.scenario-button small{white-space:normal;line-height:1.4}
+ .scenario-dock{justify-content:flex-start;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c3d1b5 transparent;padding-right:3px}
+ .scenario-dock>*{flex-shrink:0}.scenario-button{padding:8px;min-height:57px;gap:8px}.scenario-icon{width:25px;height:25px}.scenario-button kbd{padding:0 3px}
+ .dock-heading{margin-bottom:10px}.speed-control{margin-top:10px}.speed-control button{padding:4px 1px}.transport>button{padding:5px 2px;gap:4px;flex-wrap:wrap}
+ .presenter-button{padding:5px 0;flex-wrap:wrap}.presenter-button kbd{margin-left:0}
+ .phone-label{white-space:normal;text-align:center;height:auto;min-height:24px;line-height:1.4}.sms-segments{line-height:1.35}
+ .phone-replies>div{flex-wrap:wrap}.phone-replies button{white-space:normal}.phone-replies small{display:block;margin-left:0}
+ .phone-status{padding-top:14px}.phone-contact{gap:6px}.phone-contact b{font-size:16px}.message{font-size:15px;line-height:1.6}
+ .node-readings{width:215px}.node-readings strong{font-size:16px}.sensor-hotspot{width:21px;height:21px}
+ .readings{height:174px}.reading-label{min-height:36px;line-height:1.3;align-items:flex-start}.reading-value{flex-wrap:wrap;column-gap:3px}
+ .reading-value>b{font-size:29px}.reading-value>small{margin-left:0}.reading-value>span{letter-spacing:-.5px}
+ .sparkline{min-height:25px}.addon-tag{white-space:normal;line-height:1.35;padding:3px}
+ .support-row{height:160px}.how-card{overflow:auto}.how-title{flex-wrap:wrap;row-gap:3px;margin-bottom:8px}.how-step{align-items:flex-start}
+ .how-step p{line-height:1.5}.how-steps{gap:12px}.step-icon{height:30px;width:30px}.step-icon svg{width:19px;height:19px}
+ .how-step>svg{width:10px}.log-row{flex-wrap:wrap;white-space:normal;row-gap:3px}.log-tunnel{margin-left:0}
+ .bottom-line{height:21px;min-height:21px;gap:8px}.keyboard-hint{line-height:1.4}.sim-status{white-space:nowrap}
+ footer{height:21px;min-height:21px;line-height:1.4}.brand>span{letter-spacing:.02em}
+ .clock-legend{margin-top:25px;flex-wrap:wrap;gap:5px 12px}.clock-detail p{line-height:1.5}
+ .clock-heading{flex-wrap:wrap}.story-progress{flex-wrap:wrap;row-gap:3px}
+ .what-if-caption{font-size:18px}
+ .presenter .phone-label{top:-27px;height:24px}.presenter .sms-segments{font-size:14px;bottom:-24px;line-height:1.3}
+}
+@media(min-width:768px) and (max-width:1599px){
+ .sms-spotlight{left:16px;right:16px;padding:12px 16px;bottom:12px;max-height:calc(100% - 112px);pointer-events:auto}
+ .spotlight-message{font-size:24px;line-height:1.3}.spotlight-heading{margin-bottom:8px}.spotlight-caption{margin-top:8px}
+ .support-row{height:152px}.how-card{padding:11px 14px}.step-icon{width:24px;height:24px}.how-step{gap:5px}.how-step>svg{display:none}
+ .clock-graphic{width:77px;height:77px}.blight-clock{padding:14px 18px;gap:14px}.clock-heading>span{font-size:14px}
+ .reading-tile{padding:8px 6px}.reading-value>b{font-size:26px}
+ .phone-status{padding-left:8px;padding-right:8px}.phone-status>span{gap:2px}.phone-replies{padding:6px}.phone-replies button{padding:4px 2px}
+ .sms-segments{font-size:14px}.top-actions{gap:12px}.farm-heading{margin-left:0}
+ .keyboard-hint{max-width:75%}.bottom-line{height:39px;min-height:39px}
+}
+@media(max-width:767px){
+ .sms-spotlight{left:12px;right:12px;bottom:12px;max-height:calc(100% - 83px);padding:14px;border-radius:14px;border-left-width:5px;pointer-events:auto}
+ .spotlight-message{font-size:18px;line-height:1.45}.spotlight-heading{font-size:16px;margin-bottom:8px}.spotlight-heading time,.spotlight-heading b{font-size:12px}.spotlight-caption{font-size:11px;margin-top:10px}
+}
+
+/* Keep scene actions clear of the full-message surface. */
+.sms-spotlight{z-index:23}.view-top{z-index:30}
+.what-if-button{top:82px;bottom:auto}
+@media(min-width:768px){
+ .scenario-buttons{gap:6px}.scenario-button{padding:4px 8px;min-height:52px}
+ .scenario-button b{line-height:1.2}.scenario-button small{line-height:1.25;margin-top:1px}
+ .dock-heading h2{line-height:1.3}.dock-heading p{line-height:1.35;margin-top:3px}
+ .speed-control{display:flex;align-items:center;gap:8px}.speed-control>span{max-width:90px;line-height:1.3}
+ .speed-control>div{flex:1;margin-top:0;min-width:0}.speed-control button{line-height:1.4;overflow-wrap:anywhere}
+}
+@media(max-width:767px){.what-if-button{top:68px;bottom:auto}}
+
+@media(min-width:768px) and (max-width:1599px){
+ .support-row{height:120px}.bottom-line{height:21px;min-height:21px}.keyboard-hint{font-size:14px;white-space:nowrap;max-width:none}
+ .phone-label,.sms-segments{display:none}
+ .phone-status{padding-top:12px;padding-bottom:4px}.phone-contact{padding:6px 8px}
+ .phone-replies>span{display:none}.phone-replies>div{margin-top:0}.phone-replies{padding:4px}
+ .phone-replies button{line-height:1.25;padding:3px 1px}
+ .presenter .phone-label,.presenter .sms-segments{display:flex;position:static;height:auto}
+}

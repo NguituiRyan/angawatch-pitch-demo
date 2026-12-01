@@ -5,9 +5,9 @@ export function makeTexture(kind: 'leaf' | 'solar' | 'fog'): CanvasTexture {
   const c = canvas.getContext('2d')!
   if (kind === 'fog') {
     const gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32)
-    gradient.addColorStop(0, 'rgba(233,244,231,.5)')
-    gradient.addColorStop(0.4, 'rgba(233,244,231,.22)')
-    gradient.addColorStop(1, 'rgba(233,244,231,0)')
+    gradient.addColorStop(0, 'rgba(223,233,234,.5)')
+    gradient.addColorStop(0.4, 'rgba(223,233,234,.22)')
+    gradient.addColorStop(1, 'rgba(223,233,234,0)')
     c.fillStyle = gradient; c.fillRect(0, 0, 64, 64)
   } else if (kind === 'solar') {
     c.fillStyle = '#1d3341'; c.fillRect(0, 0, 128, 128)

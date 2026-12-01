@@ -12,6 +12,7 @@ const en = {
   healthy: 'Conditions are looking good', protected: 'Vents open. Crop protected.',
   reason: '{h} cool, humid hours tonight', dryReason: 'Soil is drying. Water at the roots.',
   nutrientReason: 'Low EC. Feed at the next watering.', heatReason: 'Too hot. Open the vents now.',
+  spotlightNetwork: 'SMS · sent over the phone network, no internet',
   smsOnly: 'SMS only', messages: 'Messages', farmerPhone: 'The farmer gets the message.',
   gsm: '160 chars · sent over GSM, no internet', smsNote: 'Long messages use linked SMS segments.',
   awaiting: 'Your greenhouse is being watched.', awaitingSub: 'An SMS arrives when it matters.',
@@ -41,7 +42,7 @@ const en = {
   action: 'Farmer action', farmView: 'Interactive 3D view of the simulated tomato greenhouse',
   webgl: 'Greenhouse view unavailable on this device. The simulation and SMS demo are still running.',
   story: 'Tonight’s story', stageDay: 'Dusk', stageDamp: 'Cool + humid', stageWatch: 'Watch SMS', stageHigh: 'High-risk SMS', stageVents: 'Vents open', stageSafe: 'Protected',
-  keyHint: 'Keys 1–5: scenarios · Space: pause · L: language · P: present · F: fullscreen',
+  keyHint: 'Keys 1–5: scenarios · Space: pause · L: language · P: present · S: spotlight · F: fullscreen',
 }
 const sw: typeof en = {
   intelligence: 'Akili ya chafu', farm: 'Shamba la Kamau · Hema 2 · Naivasha', demo: 'Shamba la mfano · vipimo vya kuiga',
@@ -54,6 +55,7 @@ const sw: typeof en = {
   healthy: 'Hali ya hema ni nzuri', protected: 'Madirisha wazi. Mazao salama.',
   reason: 'Saa {h} za baridi na unyevu usiku huu', dryReason: 'Udongo unakauka. Mwagilia kwenye mizizi.',
   nutrientReason: 'EC ya chini. Ongeza mbolea ukimwagilia.', heatReason: 'Joto jingi. Fungua madirisha sasa.',
+  spotlightNetwork: 'SMS · imetumwa kupitia mtandao wa simu, bila intaneti',
   smsOnly: 'SMS pekee', messages: 'Ujumbe', farmerPhone: 'Mkulima anapata ujumbe.',
   gsm: 'Herufi 160 · GSM, bila intaneti', smsNote: 'Ujumbe mrefu hutumia sehemu za SMS zilizounganishwa.',
   awaiting: 'Chafu yako inaangaliwa.', awaitingSub: 'SMS itafika inapohitajika.',
@@ -83,7 +85,7 @@ const sw: typeof en = {
   action: 'Hatua ya mkulima', farmView: 'Mwonekano wa 3D wa chafu ya mfano ya nyanya',
   webgl: 'Mwonekano wa chafu haupatikani. Uigaji na SMS bado vinaendelea.',
   story: 'Hadithi ya usiku', stageDay: 'Jioni', stageDamp: 'Baridi + unyevu', stageWatch: 'SMS ya tahadhari', stageHigh: 'SMS ya hatari', stageVents: 'Madirisha wazi', stageSafe: 'Salama',
-  keyHint: '1–5: hali · Space: sitisha · L: lugha · P: wasilisha · F: skrini nzima',
+  keyHint: '1–5: hali · Space: sitisha · L: lugha · P: wasilisha · S: angazia SMS · F: skrini nzima',
 }
 export type UiKey = keyof typeof en
 export function t(lang: Language, key: UiKey): string { return (lang === 'EN' ? en : sw)[key] }
