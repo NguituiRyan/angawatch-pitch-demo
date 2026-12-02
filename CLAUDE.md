@@ -2,7 +2,8 @@
 
 Team AngaWatch (Ryan, Gitahi, Neema, Strathmore) pitches at **Latitude59 Kenya, Friday 4 December 2026, 11:00**, a 3 to 4 minute slot. This repo is everything shown on the screen:
 
-- **AngaWatch Live** (`/`, `index.html`, `src/` React app): an interactive, simulated greenhouse demo with the blight clock and SMS alerts.
+- **The site** (`/`, `index.html`, `src/site/`): what people see when they scan our QR. A scroll-driven 3D story on the same greenhouse world as the stage, with a "run a night yourself" demo, the film and a WhatsApp contact. Vanilla TS + GSAP + Three.js, mobile first.
+- **AngaWatch Live** (`/live/`, `live/index.html`, `src/main.tsx` React app): the full interactive simulated greenhouse dashboard with the blight clock and SMS alerts.
 - **AngaWatch Stage** (`/stage/`, `stage/index.html`, `src/stage/`): the live 3D pitch that replaces slides. One clicker, one screen; it ends by playing the 60-second film.
 
 Live at https://angawatch.rytrix.co.ke (Vercel project `angawatch-pitch-demo`, owned by Ryan).
@@ -27,6 +28,14 @@ Live at https://angawatch.rytrix.co.ke (Vercel project `angawatch-pitch-demo`, o
 
 - Always use `npm run build`, **never `npx vite build`**: plain Vite skips the second page and the offline files, and wipes `dist/stage`.
 - On Windows, if PowerShell blocks `npm.ps1`, use `npm.cmd`.
+
+## Site map
+
+- `src/site/story.ts`: the chapters in scroll order (hero, night, blight, loss, meet, clock, sms, morning, soil, auto, demo, pays, market, team, ask, funds, film, end). Each chapter has a scene, camera keys over its hold (`t` 0..1), and phone framing (`focusM`, `zoomM`, `dollyM`).
+- `src/site/main.ts`: scroll to world state, camera paths, the HUD, labels pinned to the 3D, count-ups, quality scaling.
+- `src/site/demo.ts`: the touch demo chapter (scenarios, EN/SW, HALI/MSAADA replies) driving the simulator in `src/sim/`.
+- `index.html` + `src/site/site.css`: the chapter copy and cards. `public/404.html` is the not-found page.
+- The site loads stage assets from `/stage/` (models, film). Contact is WhatsApp `+254 733 333 147`.
 
 ## Stage map
 

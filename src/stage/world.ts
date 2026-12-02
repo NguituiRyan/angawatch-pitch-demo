@@ -88,7 +88,8 @@ export const FUNDS: { pct: number; label: string; color: string }[] = [
   { pct: 4, label: 'Cloud and SMS', color: '#f07a55' },
 ]
 
-export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => string) {
+/** `size` lets a page that sizes the canvas itself (the scroll site) report it; the stage uses the window. */
+export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => string, size: () => { w: number; h: number } = () => ({ w: window.innerWidth, h: window.innerHeight })) {
   const state = defaultState()
   const cam: Cam = { px: 34, py: 26, pz: 40, lx: 0, ly: 0, lz: -6, fov: 38 }
 
@@ -1039,7 +1040,7 @@ export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => str
   // render scale < 1 draws fewer pixels and lets CSS upscale the canvas (dynamic resolution)
   let renderScale = 1
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight, pr = quality.dpr * renderScale
+    const { w, h } = size(), pr = quality.dpr * renderScale
     aspect = w / h
     renderer.setPixelRatio(pr)
     renderer.setSize(w, h, false)
@@ -1056,7 +1057,8 @@ export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => str
   function setScale(s: number) { renderScale = s; resize() }
   function project(o: THREE.Object3D, out: { x: number; y: number; z: number }) {
     o.getWorldPosition(tmp); tmp.project(camera)
-    out.x = (tmp.x * 0.5 + 0.5) * window.innerWidth; out.y = (-tmp.y * 0.5 + 0.5) * window.innerHeight; out.z = tmp.z
+    const { w, h } = size()
+    out.x = (tmp.x * 0.5 + 0.5) * w; out.y = (-tmp.y * 0.5 + 0.5) * h; out.z = tmp.z
     return out
   }
   // warm every shader once so the first visit to each set doesn't stutter

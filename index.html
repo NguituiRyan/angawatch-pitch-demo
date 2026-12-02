@@ -2,14 +2,367 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#006A62" />
-    <meta name="description" content="AngaWatch Live: explore how a solar greenhouse sensor counts cool, humid hours and sends an early blight warning by SMS. An interactive, simulated demonstration." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#041613" />
+    <title>AngaWatch · Greenhouse intelligence</title>
+    <meta name="description" content="AngaWatch is a solar sensor that counts the cool, damp hours late blight needs and texts the farmer before the damage starts. Scroll through one night in a Kenyan tomato greenhouse." />
+    <meta property="og:title" content="AngaWatch · The same night, twice" />
+    <meta property="og:description" content="A solar sensor that warns Kenyan tomato farmers about late blight by SMS, hours before the damage starts." />
+    <meta property="og:image" content="https://angawatch.rytrix.co.ke/site/film-poster.jpg" />
+    <meta property="og:url" content="https://angawatch.rytrix.co.ke/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/app-icon.png" />
-    <title>AngaWatch Live</title>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div id="veil" aria-hidden="true"></div>
+    <div id="flash" aria-hidden="true"></div>
+
+    <header id="top">
+      <a class="brand" href="#c-hero" data-jump="c-hero" aria-label="AngaWatch, back to the top"><img src="/lockup-white.png" alt="AngaWatch" width="132" height="34" /></a>
+      <nav>
+        <a href="#c-demo" data-jump="c-demo" class="pill">Try it</a>
+        <a href="#c-film" data-jump="c-film" class="pill ghost"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg>Film</a>
+      </nav>
+      <div id="progress"></div>
+    </header>
+
+    <!-- the night clock, shown while the night plays -->
+    <div id="hud" aria-hidden="true">
+      <div id="hud-clock">21:12</div>
+      <div class="hud-row"><span><i>Humidity</i><b id="hud-rh">74%</b></span><span><i>Air</i><b id="hud-temp">19°C</b></span><span id="hud-risk" class="risk risk-LOW">LOW</span></div>
+      <div id="hud-cells"><em><b id="hud-count">0</b>/10 blight hours</em></div>
+      <div id="hud-sms"></div>
+    </div>
+
+    <!-- labels that follow parts of the 3D world -->
+    <div id="labels" aria-hidden="true">
+      <div class="anchor wide-only" data-ch="meet" data-anchor="solar" data-gate="explode"><div class="tag"><b>Solar panel</b><span>Runs off-grid</span></div></div>
+      <div class="anchor wide-only" data-ch="meet" data-anchor="sensor" data-gate="explode"><div class="tag"><b>Air sensor</b><span>Temperature and humidity</span></div></div>
+      <div class="anchor wide-only" data-ch="meet" data-anchor="esp" data-gate="explode"><div class="tag"><b>ESP32 board</b><span>Reads the sensors, makes the call</span></div></div>
+      <div class="anchor wide-only" data-ch="meet" data-anchor="modem" data-gate="explode"><div class="tag"><b>4G modem</b><span>Sends the SMS, no internet</span></div></div>
+      <div class="anchor" data-ch="market" data-anchor="nairobi" data-gate="map"><div class="place">Nairobi</div></div>
+      <div class="anchor" data-ch="market" data-anchor="mombasa" data-gate="map"><div class="place">Mombasa</div></div>
+      <div class="anchor" data-ch="market" data-anchor="victoria" data-gate="map"><div class="place water">Lake Victoria</div></div>
+      <div class="anchor" data-ch="team" data-anchor="team0" data-gate="team"><div class="name">Muru Neema</div></div>
+      <div class="anchor" data-ch="team" data-anchor="team1" data-gate="team"><div class="name">Nguitui Ryan</div></div>
+      <div class="anchor" data-ch="team" data-anchor="team2" data-gate="team"><div class="name">Gitahi Githinji</div></div>
+      <div class="anchor wide-only" data-ch="funds" data-anchor="donut" data-gate="donut"><div class="donut-mid"><b>$10K</b><span>KES 1.3M</span></div></div>
+    </div>
+
+    <main>
+      <!-- 0 · title -->
+      <section class="ch hero" id="c-hero" style="--len: 1.25">
+        <div class="stick">
+          <div class="hero-in">
+            <div class="kicker rv">Greenhouse intelligence · Made in Kenya</div>
+            <h1 class="rv">A night watchman for tomato greenhouses.</h1>
+            <p class="lead rv">AngaWatch is a solar sensor that counts the cool, damp hours late blight needs, and texts the farmer before the damage starts.</p>
+            <div class="cta rv">
+              <button id="scroll-cue" class="btn primary" type="button">Scroll through one night<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v9M3 7l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <a class="btn" href="#c-film" data-jump="c-film"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg>Watch the 60-second film</a>
+            </div>
+            <div class="foot rv">Strathmore University · Latitude59 Kenya 2026</div>
+          </div>
+          <div class="cue" aria-hidden="true"><span></span></div>
+        </div>
+      </section>
+
+      <!-- 1 · the night -->
+      <section class="ch" id="c-night" style="--len: 1.7">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">10 p.m. · a tomato greenhouse in Kiambu</div>
+            <h2 class="rv">The farmer is asleep. The air is not.</h2>
+            <p class="rv">As the tunnel cools, the humidity climbs past 90%. Nobody is awake to see it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · blight -->
+      <section class="ch" id="c-blight" style="--len: 1.5">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">What the damp brings</div>
+            <h2 class="rv">Late blight.</h2>
+            <p class="rv">It spreads overnight in cool, damp air. The spots only show days later, when it is too late to save the leaves.</p>
+            <div class="chips rv"><span class="chip ghost"><i>Phytophthora infestans</i></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · the cost -->
+      <section class="ch" id="c-loss" style="--len: 1.6">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker warn rv">Three days later</div>
+            <div class="stat rv"><b data-count="95.8" data-dec="1" data-suf="%">95.8%</b><span>of pre-harvest tomato losses in Kenya are blight<small>National survey cited in Nuwamanya et al., PLOS ONE 2023</small></span></div>
+            <div class="stat rv"><b data-count="150" data-pre="KES " data-suf="k">KES 150k</b><span>one tunnel's season of tomatoes<small>Our estimate: about 3.5 t at KES 42/kg</small></span></div>
+            <div class="stat rv"><b data-count="40" data-pre="Up to ">Up to 40</b><span>fungicide sprays a season, often too late<small>Nuwamanya et al., PLOS ONE 2023</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · meet the node -->
+      <section class="ch" id="c-meet" style="--len: 2">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">What if the farmer knew at 2 a.m.?</div>
+            <h2 class="rv">Meet AngaWatch.</h2>
+            <p class="rv">A solar sensor node that watches the air all night and makes the call on its own board.</p>
+            <ul class="parts rv">
+              <li><b>Solar panel</b>runs off-grid</li>
+              <li><b>Air sensor</b>temperature, humidity</li>
+              <li><b>ESP32 board</b>makes the call</li>
+              <li><b>4G modem</b>sends the SMS</li>
+            </ul>
+            <div class="meet-foot rv">
+              <span class="chip">~KES 18,000 per kit, installed</span>
+              <figure class="proto"><img src="/stage/img/prototype.jpg" alt="The version 1 prototype on a breadboard" loading="lazy" width="96" height="64" /><figcaption>Our first prototype</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · the blight clock -->
+      <section class="ch" id="c-clock" style="--len: 2.2">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">How it decides</div>
+            <h2 class="rv">The blight clock.</h2>
+            <p class="rv">Every hour of cool, damp air fills one cell: humidity at 90% or more, between 10 and 26 °C. Keep scrolling to run the night.</p>
+            <div class="steps rv">
+              <div class="step watch"><b>6 h</b><span><em>WATCH</em> a heads-up SMS</span></div>
+              <div class="step high"><b>10 h</b><span><em>HIGH</em> the full alert</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · the SMS -->
+      <section class="ch" id="c-sms" style="--len: 1.8">
+        <div class="stick">
+          <div class="card sms-card">
+            <div class="kicker rv">05:40 · the alert</div>
+            <h2 class="rv">Plain SMS.</h2>
+            <p class="rv">No app, no data, no smartphone needed. It reaches any phone over the normal network.</p>
+            <div class="phone rv" id="sms-phone" data-lang="en">
+              <div class="ph-head"><span class="ph-icon"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" fill="#fff" /></svg></span>Messages · now
+                <span class="seg" role="group" aria-label="Message language"><button type="button" data-smslang="en" aria-pressed="true">English</button><button type="button" data-smslang="sw" aria-pressed="false">Kiswahili</button></span>
+              </div>
+              <div class="ph-from">AngaWatch</div>
+              <p class="ph-msg en">Blight risk <b>HIGH</b>, Tunnel 2. 10 hours of cool, wet air tonight. 1) Open the vents at 6am. 2) Spray a protectant fungicide before 9am. 3) Keep the leaves dry.</p>
+              <p class="ph-msg sw" lang="sw">Hatari ya baa (blight) <b>IKO JUU</b>, Hema 2. Saa 10 za hewa baridi na unyevu usiku huu. 1) Fungua madirisha saa 12 asubuhi. 2) Nyunyizia dawa ya kinga kabla ya saa 3 asubuhi. 3) Majani yasiloweshwe.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · morning -->
+      <section class="ch" id="c-morning" style="--len: 1.8">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">6 a.m. · vents open, the damp clears</div>
+            <div class="strike rv" id="morning-strike">Up to 40 sprays a season<i></i></div>
+            <h2 class="rv">Spray once, when it counts.</h2>
+            <p class="rv">The farmer opens the vents at first light and sprays a protectant before 9 a.m., instead of spraying blind.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · soil -->
+      <section class="ch" id="c-soil" style="--len: 2">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">Water, too</div>
+            <div class="gauge rv"><b id="soil-num">36%</b><span>soil moisture at the roots</span></div>
+            <div class="bar rv"><i id="soil-fill"></i><em>dry below 25%</em></div>
+            <div class="bubble-sms" id="soil-sms"><b>AngaWatch</b>The soil is drying in Tunnel 2, 21% moisture. Water for 20 minutes this evening, at the roots, not the leaves.</div>
+            <div class="chips rv"><span class="chip drip" id="drip-chip">Drip on · 20 minutes</span><span class="chip ghost">Soil nutrients (EC): add-on in development</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 · automation -->
+      <section class="ch" id="c-auto" style="--len: 2">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker amber rv">Already a smart greenhouse?</div>
+            <h2 class="rv">AngaWatch switches it on.</h2>
+            <div class="auto-row rv"><span class="when">Damp air</span><span class="what">Vents open, fans on</span><span class="sw"><i></i></span></div>
+            <div class="auto-row rv"><span class="when">Too hot</span><span class="what">Misting on</span><span class="sw"><i></i></span></div>
+            <div class="auto-row rv"><span class="when">Dry soil</span><span class="what">Drip on, 20 minutes</span><span class="sw"><i></i></span></div>
+            <p class="note rv">Works with the motorised vents, fans, misters and drip valves a farm already has. We have tested the vent switch in software; switching real equipment on farms is part of our first pilot.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · try it -->
+      <section class="ch demo" id="c-demo" style="--len: 1.15">
+        <div class="stick">
+          <div class="card demo-card" role="region" aria-label="Interactive AngaWatch demo">
+            <div class="demo-top">
+              <div>
+                <div class="kicker rv">Your turn</div>
+                <h2 class="rv">Run a night yourself.</h2>
+              </div>
+              <div class="seg lang" role="group" aria-label="SMS language"><button type="button" data-lang="EN" aria-pressed="true">EN</button><button type="button" data-lang="SW" aria-pressed="false">SW</button></div>
+            </div>
+            <div class="scen" role="group" aria-label="Pick the weather">
+              <button type="button" data-scenario="blight" aria-pressed="true"><b>Blight night</b><span>the full story</span></button>
+              <button type="button" data-scenario="dry" aria-pressed="false"><b>Dry spell</b><span>two dry days</span></button>
+              <button type="button" data-scenario="heat" aria-pressed="false"><b>Heat spike</b><span>a hot afternoon</span></button>
+              <button type="button" data-scenario="calm" aria-pressed="false"><b>Calm day</b><span>a good morning</span></button>
+            </div>
+            <div class="dash">
+              <div class="clockbox"><b id="d-time">17:00</b><span id="d-day">Tue</span></div>
+              <div class="reads">
+                <span><i>Air</i><b id="d-air">24.0°C</b></span>
+                <span><i>Humidity</i><b id="d-rh">70%</b></span>
+                <span><i>Soil</i><b id="d-soil">42%</b></span>
+              </div>
+              <div id="d-risk" class="risk risk-LOW">LOW</div>
+            </div>
+            <div class="clockrow"><div id="d-cells" class="cells"></div><div class="clocktext"><b id="d-count">0</b>/10 · <span id="d-reason">Conditions are looking good</span></div></div>
+            <div class="feed-wrap">
+              <div class="feed-head"><span class="ph-icon"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" fill="#fff" /></svg></span>Farmer's phone · SMS</div>
+              <div id="d-feed" class="feed" aria-live="polite"><p id="d-empty" class="empty">The greenhouse is being watched. An SMS arrives when it matters.</p></div>
+              <div class="replies"><span>Reply</span><button type="button" data-reply="HALI">HALI <small>status</small></button><button type="button" data-reply="MSAADA">MSAADA <small>help</small></button></div>
+            </div>
+            <div class="controls">
+              <button type="button" id="d-play" class="btn primary sm" data-state="stop"><svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor" /></svg><span>Play</span></button>
+              <button type="button" id="d-restart" class="btn sm icon" aria-label="Restart"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5c1.6 0 3 .7 4 1.8M12.5 1.5v3h-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <button type="button" id="d-speed" class="btn sm ghost" aria-label="Change pace"><svg width="15" height="12" viewBox="0 0 15 12" aria-hidden="true"><path d="M1 1l6 5-6 5zM8 1l6 5-6 5z" fill="currentColor" /></svg><span>Normal</span></button>
+              <div class="track"><i id="d-bar"></i></div>
+            </div>
+            <div id="d-action" class="action"></div>
+            <p class="fine">Simulated readings for demonstration. No real SMS is sent.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · how it pays -->
+      <section class="ch" id="c-pays" style="--len: 1.7">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">How it pays</div>
+            <div class="price rv"><b>KES 4,000</b><span>a month per farm, kit included</span></div>
+            <div class="price rv"><b>+ KES 2,000</b><span>for each extra tunnel</span></div>
+            <div class="price rv"><b>M-Pesa</b><span>monthly or per season</span></div>
+            <div class="tiles rv">
+              <div><b data-count="18" data-pre="KES " data-suf="k">KES 18k</b><span>kit cost, installed</span></div>
+              <div><b data-count="68" data-pre="~" data-suf="%">~68%</b><span>margin per greenhouse</span></div>
+              <div><b data-count="5" data-pre="~" data-suf=" mo">~5 mo</b><span>for a kit to pay for itself</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 · market -->
+      <section class="ch" id="c-market" style="--len: 1.9">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">The market</div>
+            <div class="big rv" data-count="50000">50,000</div>
+            <p class="rv tight">greenhouse farmers in Kenya <span class="muted">(estimate)</span></p>
+            <div class="funnel rv">
+              <div><b>15,000</b><span>with failing or underperforming greenhouses</span></div>
+              <div><b>1,000</b><span>realistic in our early years</span></div>
+              <div><b>50</b><span>our year-one target</span></div>
+            </div>
+            <div class="chips rv"><span class="chip">First: farms with 3 to 20 tunnels</span><span class="chip ghost">Then: builders and SACCOs</span><span class="chip ghost">Break-even: 150 to 200 greenhouses</span></div>
+            <p class="note rv">Map lights show where greenhouse farming clusters. Illustrative, not customers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · team -->
+      <section class="ch" id="c-team" style="--len: 1.7">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">The team</div>
+            <h2 class="rv">Three engineers from Strathmore.</h2>
+            <p class="rv">Muru Neema, Nguitui Ryan and Gitahi Githinji. We built the hardware, the prediction engine and the app ourselves.</p>
+            <div class="awards rv">
+              <div><b>National finalists</b><span>Red Bull Basement</span></div>
+              <div><b>Top 5, international innovation</b><span>IEEE ICASSP 2026</span></div>
+              <div><b>Youth innovators</b><span>Kenya MUN</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · the ask -->
+      <section class="ch" id="c-ask" style="--len: 1.7">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">The ask</div>
+            <div class="ask rv"><b>$10K</b><span>KES 1.3M · as a grant or a SAFE</span></div>
+            <p class="rv">To put AngaWatch into 10 tomato greenhouses for six months: 15 kits, an agronomist and a full season of alert data.</p>
+            <div class="miles rv">
+              <div><b>Month 1</b><span>Version 2 kit built and tested</span></div>
+              <div><b>Month 3</b><span>10 pilot greenhouses live</span></div>
+              <div><b>Month 6</b><span>10 paying farms, a season of alert data</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 · use of funds -->
+      <section class="ch" id="c-funds" style="--len: 1.5">
+        <div class="stick">
+          <div class="card">
+            <div class="kicker rv">Where the money goes</div>
+            <div class="funds rv">
+              <div style="--p: 35; --c: #abfcac"><b>35%</b><span>Agronomist, field team</span><i></i></div>
+              <div style="--p: 32; --c: #5fd3b5"><b>32%</b><span>15 kits, version 2 R&amp;D</span><i></i></div>
+              <div style="--p: 12; --c: #a8c16f"><b>12%</b><span>Field work, sales</span><i></i></div>
+              <div style="--p: 11; --c: #e8c36a"><b>11%</b><span>Reserve</span><i></i></div>
+              <div style="--p: 6; --c: #8fb7ff"><b>6%</b><span>Company, IP</span><i></i></div>
+              <div style="--p: 4; --c: #f07a55"><b>4%</b><span>Cloud, SMS</span><i></i></div>
+            </div>
+            <div class="kicker rv seek-k">We are looking for</div>
+            <div class="chips rv"><span class="chip">Our first 10 farms</span><span class="chip ghost">Co-ops and SACCOs</span><span class="chip ghost">Greenhouse builders</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · the film -->
+      <section class="ch film-ch" id="c-film" style="--len: 1.25">
+        <div class="stick">
+          <div class="film-in">
+            <div class="kicker rv">60 seconds · sound on</div>
+            <h2 class="rv">The same night, twice.</h2>
+            <div class="film-box rv">
+              <video id="film" playsinline preload="none" poster="/site/film-poster.jpg" src="/stage/film.mp4"></video>
+              <button id="film-play" type="button" aria-label="Play the film"><span><svg width="26" height="26" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5l8 4.5-8 4.5z" fill="currentColor" /></svg></span>Play the film</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 · talk to us -->
+      <section class="ch end" id="c-end" style="--len: 1.3">
+        <div class="stick">
+          <div class="end-in">
+            <img class="end-logo rv" src="/lockup-white.png" alt="AngaWatch" width="260" height="67" loading="lazy" />
+            <h2 class="rv">Help us protect the first ten greenhouses.</h2>
+            <p class="rv">We are raising $10K and looking for our first farms, co-ops, SACCOs and greenhouse builders. Say hello.</p>
+            <div class="cta rv">
+              <a class="btn wa" href="https://wa.me/254733333147?text=Hi%20AngaWatch%2C%20I%20saw%20your%20pitch%20at%20Latitude59%20Kenya%20and%20I%27d%20like%20to%20talk." target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z" /></svg>Talk to us on WhatsApp</a>
+              <a class="btn" href="#c-demo" data-jump="c-demo">Try the demo again</a>
+            </div>
+            <div class="names rv">Nguitui Ryan · Gitahi Githinji · Muru Neema</div>
+            <div class="foot rv">Strathmore University · Latitude59 Kenya 2026</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot">
+      <p>Simulated data for demonstration. AngaWatch has no pilot farms yet: this raise funds the first ten.</p>
+      <p class="links"><a href="/stage/">The pitch stage (laptop)</a><a href="/live/">Presenter demo</a><a class="credit" href="https://rytrix.co.ke" target="_blank" rel="noopener">Built by Rytrix</a></p>
+    </footer>
+    <script type="module" src="/src/site/main.ts"></script>
   </body>
 </html>

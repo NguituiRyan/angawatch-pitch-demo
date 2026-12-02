@@ -79,7 +79,7 @@ try {
   await connect()
   await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable')
   await send('Page.bringToFront'); await viewport(1920,1080)
-  await send('Page.navigate', { url: 'http://127.0.0.1:5181' })
+  await send('Page.navigate', { url: 'http://127.0.0.1:5181/live/' })
   await until('!!document.querySelector(".hour-cells")',30000)
   await until('document.querySelector(".sms-spotlight").dataset.messageKey==="allClear" && ' + spotlightVisible,20000)
   await key(' ')

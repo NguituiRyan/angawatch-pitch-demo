@@ -9,7 +9,7 @@ function uri(url) {
   return 'data:' + (types[path.extname(file)] ?? 'application/octet-stream') + ';base64,' + fs.readFileSync(file).toString('base64')
 }
 export function writeStandalone() {
-  let html=fs.readFileSync(path.join(dist,'index.html'),'utf8')
+  let html=fs.readFileSync(path.join(dist,'live','index.html'),'utf8')
   html=html.replace(/<link\b[^>]*href="([^"]+\.css)"[^>]*>/g, (_,url) => {
     const css=fs.readFileSync(asset(url),'utf8').replace(/url\(([^)]+)\)/g, (match,value) => {
       const font=value.replace(/^['"]|['"]$/g,'')

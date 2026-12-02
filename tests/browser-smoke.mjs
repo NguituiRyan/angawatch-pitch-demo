@@ -75,7 +75,7 @@ try {
   await connect()
   console.log('Browser connected'); await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable')
   await send('Page.bringToFront'); await viewport(1366,768)
-  await send('Page.navigate', { url: standaloneMode ? pathToFileURL(path.join(root,'dist','AngaWatch-Live.html')).href : 'http://127.0.0.1:5181' })
+  await send('Page.navigate', { url: standaloneMode ? pathToFileURL(path.join(root,'dist','AngaWatch-Live.html')).href : 'http://127.0.0.1:5181/live/' })
   await until('!!document.querySelector(".hour-cells")', 30000)
   await until('document.querySelectorAll(".incoming").length === 1', 15000)
   await sleep(1200)
