@@ -235,3 +235,17 @@ h1, h2, p { margin: 0; font-weight: inherit; }
 @media (orientation: portrait) and (max-width: 820px) {
   #rotate { display: block; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: rgba(4, 18, 16, 0.85); border: 1px solid rgba(171, 252, 172, 0.35); color: #f4f1e8; font: 600 14px Poppins, sans-serif; z-index: 15; pointer-events: none; white-space: nowrap; }
 }
+
+/* smart greenhouse: AngaWatch switches the farm's own equipment */
+#b-soil .auto-scrim { opacity: 0; }
+.auto-card { left: 110px; top: 140px; width: 660px; padding: 40px 44px 34px; display: flex; flex-direction: column; gap: 6px; opacity: 0; }
+.auto-card .h2 { font-size: 64px; margin: 8px 0 18px; }
+.auto-row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; padding: 16px 0; border-top: 1.5px solid var(--line); }
+.auto-row .when { grid-column: 1; font-size: 19px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
+.auto-row .what { grid-column: 1; font-size: 32px; font-weight: 700; color: var(--ivory); }
+.auto-row .swc { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.auto-row .sw { position: relative; width: 92px; height: 46px; border-radius: 23px; background: rgba(244, 241, 232, 0.14); border: 1.5px solid var(--line); overflow: hidden; }
+.auto-row .sw .fill { position: absolute; inset: 0; background: var(--mint); opacity: 0; }
+.auto-row .sw .knob { position: absolute; left: 5px; top: 5px; width: 33px; height: 33px; border-radius: 50%; background: var(--ivory); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.auto-row .auto-tag { font-style: normal; font-size: 15px; font-weight: 800; letter-spacing: 0.16em; color: var(--mint); opacity: 0; }
+.auto-note { margin-top: 14px; font-size: 22px; font-weight: 500; line-height: 1.35; color: var(--cream); }

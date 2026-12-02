@@ -18,7 +18,7 @@ export interface WorldState {
   blight: number; leaf: number; cells: number
   vents: number; fogOut: number; fogAmt: number
   nodeRise: number; explode: number; ring: number; arc: number
-  soil: number; drip: number
+  soil: number; drip: number; auto: number; fans: number; mist: number
   beacons: number; pulse: number; flies: number
   map: number; dots: number; team: number; donut: number
   rewind: number; fade: number; bloom: number
@@ -27,7 +27,7 @@ export interface Cam { px: number; py: number; pz: number; lx: number; ly: numbe
 
 export const defaultState = (): WorldState => ({
   scene: 'farm', hour: 21.2, rh: 74, temp: 19, blight: 0, leaf: 0, cells: 0, vents: 0, fogOut: 0, fogAmt: 0.5,
-  nodeRise: 0, explode: 0, ring: 0, arc: 0, soil: 36, drip: 0, beacons: 0, pulse: 1, flies: 1,
+  nodeRise: 0, explode: 0, ring: 0, arc: 0, soil: 36, drip: 0, auto: 0, fans: 0, mist: 0, beacons: 0, pulse: 1, flies: 1,
   map: 0, dots: 0, team: 0, donut: 0, rewind: 0, fade: 0, bloom: 1,
 })
 
@@ -457,10 +457,51 @@ export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => str
 
   // drip irrigation: droplets along the near drip line
   const dripPts = new THREE.BufferGeometry()
-  const DRIPS = 120
+  const DRIPS = 240
   dripPts.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(DRIPS * 3), 3))
   const dripMatP = new THREE.PointsMaterial({ map: softTex, color: 0x8fd8ff, size: 0.05, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
   const drips = new THREE.Points(dripPts, dripMatP); farm.add(drips)
+
+  // smart-greenhouse equipment: only shown when the farm already has automation that AngaWatch can switch
+  const equip = new THREE.Group(); equip.visible = false; farm.add(equip)
+  const fanFrameMat = new THREE.MeshStandardMaterial({ color: 0x27302d, roughness: 0.5, metalness: 0.45 })
+  const fanBladeMat = new THREE.MeshStandardMaterial({ color: 0xc9d2cc, roughness: 0.3, metalness: 0.75 })
+  const fanBlurMat = new THREE.MeshBasicMaterial({ color: 0xc9d2cc, transparent: true, opacity: 0, depthWrite: false })
+  const fanGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#abfcac').multiplyScalar(2.4), transparent: true, opacity: 0, toneMapped: false })
+  const fanUnits: THREE.Group[] = [], fanRotors: THREE.Group[] = []
+  for (const fx of [-2.3, 2.3]) {
+    const f = new THREE.Group(); f.position.set(fx, 2.75, -7.4)
+    const back = new THREE.Mesh(new THREE.CircleGeometry(0.62, 40), new THREE.MeshBasicMaterial({ color: 0x0b1210 })); back.position.z = -0.04; f.add(back)
+    for (const [w, h, x, y] of [[1.44, 0.1, 0, 0.67], [1.44, 0.1, 0, -0.67], [0.1, 1.44, 0.67, 0], [0.1, 1.44, -0.67, 0]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), fanFrameMat); bar.position.set(x, y, 0); f.add(bar)
+    }
+    const shroud = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.045, 8, 48), fanFrameMat); f.add(shroud)
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.02, 6, 48), fanGlowMat); f.add(glow)
+    const rotor = new THREE.Group(); rotor.position.z = 0.02
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16), fanFrameMat); hub.rotation.x = Math.PI / 2; rotor.add(hub)
+    for (let k = 0; k < 5; k++) {
+      const arm = new THREE.Group(); arm.rotation.z = (k / 5) * Math.PI * 2
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.015), fanBladeMat); blade.position.y = 0.32; blade.rotation.y = 0.45; arm.add(blade)
+      rotor.add(arm)
+    }
+    const blur = new THREE.Mesh(new THREE.CircleGeometry(0.58, 40), fanBlurMat); blur.position.z = 0.05; rotor.add(blur)
+    f.add(rotor); equip.add(f); fanUnits.push(f); fanRotors.push(rotor)
+  }
+  let fanAng = 0, lastFanT = 0
+  // overhead misting lines above the two inner beds
+  const pipeMat = new THREE.MeshStandardMaterial({ color: 0x1d2522, roughness: 0.6 })
+  const pipes: THREE.Mesh[] = [], NOZ: [number, number][] = []
+  for (const mx of [-1.55, 1.55]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 13.6, 6), pipeMat); pipe.rotation.x = Math.PI / 2; pipe.position.set(mx, 3.45, 0)
+    equip.add(pipe); pipes.push(pipe)
+    for (let k = 0; k < 8; k++) NOZ.push([mx, -6.1 + k * 1.75])
+  }
+  const MIST_PER = 14, MISTN = NOZ.length * MIST_PER
+  const mistGeo = new THREE.BufferGeometry()
+  mistGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(MISTN * 3), 3))
+  mistGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(MISTN * 3), 3))
+  const mistMat = new THREE.PointsMaterial({ map: softTex, size: 0.32, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+  const mistPts = new THREE.Points(mistGeo, mistMat); mistPts.frustumCulled = false; equip.add(mistPts)
 
   // damp air
   const fogSprites: { s: THREE.Sprite; base: THREE.Vector3; ph: number; sp: number; side: number }[] = []
@@ -893,11 +934,34 @@ export function createWorld(canvas: HTMLCanvasElement, asset: (p: string) => str
       if (s.drip > 0.01) {
         const pa = dripPts.attributes.position as THREE.BufferAttribute
         for (let i = 0; i < DRIPS; i++) {
-          const z = -6.4 + (i / DRIPS) * 12.8, ph = (time * 1.3 + i * 0.37) % 1
-          pa.setXYZ(i, 1.67 + Math.sin(i * 7.1) * 0.02, 0.19 - ph * 0.02, z)
+          const z = -6.4 + (Math.floor(i / 4) / (DRIPS / 4)) * 12.8, ph = (time * 1.3 + i * 0.37) % 1
+          pa.setXYZ(i, BEDS[i % 4] + 0.12 + Math.sin(i * 7.1) * 0.02, 0.19 - ph * 0.02, z)
         }
         pa.needsUpdate = true
       }
+      // smart-greenhouse equipment: fans spin, misters spray
+      equip.visible = s.auto > 0.001
+      if (equip.visible) {
+        const k = Math.max(0.001, ease(clamp(s.auto)))
+        fanUnits.forEach((f) => f.scale.setScalar(k * 1.25)); pipes.forEach((p) => (p.scale.y = k))
+        fanAng += Math.min(0.1, Math.max(0, time - lastFanT)) * s.fans * 15
+        fanRotors.forEach((r) => (r.rotation.z = fanAng))
+        fanBlurMat.opacity = s.fans * 0.3; fanGlowMat.opacity = s.fans
+        mistMat.opacity = s.mist * 0.7
+        if (s.mist > 0.01) {
+          const pa = mistGeo.attributes.position as THREE.BufferAttribute, ca = mistGeo.attributes.color as THREE.BufferAttribute
+          for (let i = 0; i < MISTN; i++) {
+            const n = NOZ[Math.floor(i / MIST_PER)], j = i % MIST_PER
+            const ph = (((time * 0.55 + j / MIST_PER + n[1] * 0.13) % 1) + 1) % 1
+            const a = j * 2.399 + n[1] * 1.7, r = 0.04 + ph * 0.7
+            pa.setXYZ(i, n[0] + Math.cos(a) * r, 3.4 - ph * 1.3 - ph * ph * 0.3, n[1] + Math.sin(a) * r)
+            const b = Math.sin(Math.PI * Math.min(1, ph * 1.1))
+            ca.setXYZ(i, b * 0.88, b * 0.94, b)
+          }
+          pa.needsUpdate = true; ca.needsUpdate = true
+        }
+      }
+      lastFanT = time
       // pulse rings, beacons, fireflies
       pulses.forEach((m, i) => {
         const k = (time / 5 + i / 3) % 1

@@ -268,10 +268,12 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'soil', speaker: 'Ryan', chapter: 'The solution', hud: 0,
-    notes: ['It watches the soil too, and says when to water, and for how long.', '(Drip comes on.) Gitahi?'],
+    notes: ['It watches the soil too, and says when to water, and for how long.', "And on a greenhouse that's already automated, AngaWatch switches it all on itself: the drip, the fans and vents, even the misters. Gitahi?"],
     arrive: { kind: 'fly', dur: 3.2, via: [[5.1, 1.45, 5.6]], shot: { pos: [2.55, 0.95, 4.9], look: [1.5, 0.25, 1.2], fov: 44 }, scene: 'farm',
-      world: { hour: 34.0, rh: 60, temp: 24, cells: 0, fogAmt: 0, fogOut: 1, vents: 1, soil: 36, drip: 0, blight: 0 } },
+      world: { hour: 34.0, rh: 60, temp: 24, cells: 0, fogAmt: 0, fogOut: 1, vents: 0.3, soil: 36, drip: 0, blight: 0, auto: 0, fans: 0, mist: 0 } },
     drift: { push: 0.03, maxT: 12 },
+    // step 1: pull back down the tunnel to show a greenhouse that already has fans, vents, misters and drip
+    stepCam: { 1: { shot: { pos: [0.35, 2.2, 3.6], look: [-1.3, 1.75, -7.5], fov: 50 }, dur: 2.4, drift: { push: 0.02, maxT: 12 } } },
     enter: (c) => {
       const tl = gsap.timeline()
       call(tl, () => sfx.whoosh(3.0, 0.3, 200, 1500), 0)
@@ -289,11 +291,33 @@ export const BEATS: Beat[] = [
     },
     steps: [(c) => {
       const tl = gsap.timeline()
+      // the drip comes on by itself
       W(tl, c.state, { drip: 1 }, 0, 0.6)
       tl.set(c.$('.drip-chip'), { clearProps: 'display' }, 0.09)
       pop(tl, c.$('.drip-chip'), 0.1)
       call(tl, () => sfx.chime(2, 0.1), 0.1)
       W(tl, c.state, { soil: 34 }, 0.4, 3.0, 'power1.inOut')
+      // already a smart greenhouse: AngaWatch switches the farm's own fans, vents and misters too
+      tl.set(c.$('.auto-note'), { opacity: 0 }, 0)
+      tl.to([c.$('.soil-card'), c.$('.scrim-right')], { opacity: 0, duration: 0.5, ease: 'power2.in' }, 1.0)
+      fadeIn(tl, c.$('.auto-scrim'), 1.1, 0.8)
+      W(tl, c.state, { auto: 1 }, 1.0, 1.4, 'power2.out')
+      tl.fromTo(c.$('.auto-card'), { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 1.0, ease: EXPO }, 1.4)
+      const rows = c.$$('.auto-row')
+      const flip = (i: number, at: number) => {
+        tl.fromTo(rows[i].querySelector('.knob'), { x: 0 }, { x: 46, duration: 0.35, ease: 'power3.out' }, at)
+        tl.fromTo(rows[i].querySelector('.fill'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, at)
+        tl.fromTo(rows[i].querySelector('.auto-tag'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, at + 0.15)
+        call(tl, () => sfx.chime(i + 2, 0.1), at)
+      }
+      flip(0, 2.3)
+      W(tl, c.state, { vents: 1 }, 2.3, 2.4, 'power2.inOut')
+      W(tl, c.state, { fans: 1 }, 2.3, 1.6, 'power2.in')
+      call(tl, () => sfx.whoosh(2.2, 0.16, 120, 600), 2.3)
+      flip(1, 3.3)
+      W(tl, c.state, { mist: 1 }, 3.3, 0.8)
+      flip(2, 4.2)
+      up(tl, c.$('.auto-note'), 4.8)
       return tl
     }],
     frame: (c) => {
@@ -305,9 +329,9 @@ export const BEATS: Beat[] = [
   },
   {
     id: 'pays', speaker: 'Gitahi', chapter: 'The business', hud: 0,
-    notes: ['Thanks, Ryan. Farmers pay 4,000 shillings a month per farm, kit included, by M-Pesa, plus 1,500 for each extra tunnel.', 'The kit costs us about 18,000 installed, so we make about 68% margin, and a kit pays for itself in about five months.'],
+    notes: ['Thanks, Ryan. Farmers pay 4,000 shillings a month per farm, kit included, by M-Pesa, plus 2,000 for each extra tunnel.', 'The kit costs us about 18,000 installed, so we make about 68% margin, and a kit pays for itself in about five months.'],
     arrive: { kind: 'fly', dur: 4.2, via: [[2.6, 4.2, 4.2], [12, 15, 22]], shot: { pos: [34, 21, 36], look: [-6, 2, -12], fov: 38 }, scene: 'farm',
-      world: { hour: 33.5, rh: 62, drip: 0, soil: 34, vents: 1, fogOut: 1, fogAmt: 0, beacons: 0, flies: 0, pulse: 0, cells: 0 } },
+      world: { hour: 33.5, rh: 62, drip: 0, soil: 34, vents: 1, fogOut: 1, fogAmt: 0, beacons: 0, flies: 0, pulse: 0, cells: 0, auto: 0, fans: 0, mist: 0 } },
     drift: { orbit: 0.018 },
     enter: (c) => {
       const tl = gsap.timeline()
