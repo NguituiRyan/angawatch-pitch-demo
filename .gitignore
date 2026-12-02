@@ -9,3 +9,6 @@ dist
 *.part*
 
 .dev/
+
+.vercel
+.stage-offline/
