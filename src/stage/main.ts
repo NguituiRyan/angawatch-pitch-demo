@@ -284,7 +284,7 @@ function updateTimer() {
   const el = document.getElementById('timer'); if (!el) return
   const s = startedAt ? Math.floor((performance.now() - startedAt) / 1000) : 0
   el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-  el.style.color = s > 225 ? '#ff7b52' : s > 200 ? '#e8a33d' : '#f4f1e8'
+  el.style.color = s > 235 ? '#ff7b52' : s > 210 ? '#e8a33d' : '#f4f1e8'
 }
 setInterval(updateTimer, 500)
 let toastT: gsap.core.Tween | null = null
